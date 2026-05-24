@@ -1,0 +1,154 @@
+{
+  "name": "Bot de Servicios Escolares UPEMEX",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+      "name": "Telegram Trigger (Webhook)",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.message.text }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "/inscripciones",
+              "output": 1
+            },
+            {
+              "value2": "/horarios",
+              "output": 2
+            },
+            {
+              "value2": "/tramites",
+              "output": 3
+            }
+          ]
+        },
+        "fallbackOutput": 0
+      },
+      "id": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e",
+      "name": "Switch de Consultas",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [350, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "📚 *Sección de Inscripciones*\n\nEl proceso de inscripción para el siguiente periodo se realizará de forma digital.\n\n¿Qué deseas consultar?",
+        "additionalFields": {
+          "parse_mode": "Markdown",
+          "reply_markup": {
+            "inline_keyboard": [
+              [
+                {
+                  "text": "📅 Ver Fechas",
+                  "callback_data": "fechas_inscripcion"
+                },
+                {
+                  "text": "💰 Costos y Requisitos",
+                  "callback_data": "requisitos_inscripcion"
+                }
+              ]
+            ]
+          }
+        }
+      },
+      "id": "3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
+      "name": "Respuesta: Inscripciones",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [600, 150]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "⏱️ *Consulta de Horarios e Inicio de Clases*\n\nLos horarios oficiales por grupo ya se encuentran disponibles en la plataforma institucional.",
+        "additionalFields": {
+          "parse_mode": "Markdown",
+          "reply_markup": {
+            "inline_keyboard": [
+              [
+                {
+                  "text": "🔗 Ir al Portal de Horarios",
+                  "url": "https://www.upemex.edu.mx"
+                }
+              ]
+            ]
+          }
+        }
+      },
+      "id": "4d5e6f7a-8b9c-0d1e-2f3a-4b5c6d7e8f9a",
+      "name": "Respuesta: Horarios",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "🏢 *Menú Principal de Servicios Escolares*\n\nHola, Bienvenido al asistente automatizado de la UPEMEX. Por favor selecciona una opción válida usando los comandos:\n\n👉 /inscripciones\n👉 /horarios\n👉 /tramites",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "5e6f7a8b-9c0d-1e2f-3a4b-5c6d7e8f9a0b",
+      "name": "Respuesta por Defecto (Fallback)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [600, 450]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Switch de Consultas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch de Consultas": {
+      "main": [
+        [
+          {
+            "node": "Respuesta por Defecto (Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta: Inscripciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta: Horarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null,
+  "meta": null,
+  "pinData": {}
+}
